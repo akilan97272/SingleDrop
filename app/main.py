@@ -7,6 +7,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.encoders import jsonable_encoder
 import uuid
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 
 from .db import get_collection, new_id
 from app.schemas import (
@@ -1078,3 +1080,13 @@ async def spa_fallback(full_path: str):
             raise HTTPException(status_code=404)
     
     return FileResponse("app/static/index.html")
+
+
+static_dir = Path("app/static")
+
+if static_dir.exists():
+    app.mount(
+        "/",
+        StaticFiles(directory=static_dir, html=True),
+        name="frontend"
+    )
